@@ -1,0 +1,531 @@
+:root {
+  --farmora-ink: #26382b;
+  --farmora-muted: #69766d;
+  --farmora-green: #477653;
+  --farmora-green-dark: #386445;
+  --farmora-line: #dfe7dd;
+  --farmora-paper: #f5f6ef;
+}
+
+html.login-pf,
+body#keycloak-bg {
+  min-height: 100%;
+  background: var(--farmora-paper);
+}
+
+body#keycloak-bg {
+  margin: 0;
+  padding: 0;
+  color: var(--farmora-ink);
+  font-family: "Aptos", "Segoe UI", sans-serif;
+}
+
+.pf-v5-c-login {
+  display: flex;
+  width: 100%;
+  min-height: 100svh;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: var(--farmora-paper);
+}
+
+/* The card is locked to the viewport; the form column scrolls on long pages (registration). */
+.pf-v5-c-login__container {
+  position: relative;
+  display: grid;
+  width: min(100%, 1160px);
+  height: calc(100svh - 48px);
+  min-height: 560px;
+  max-height: 880px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: minmax(0, 1fr);
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid rgba(49, 75, 53, 0.12);
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 24px 70px rgba(41, 57, 42, 0.13), 0 3px 10px rgba(41, 57, 42, 0.04);
+  isolation: isolate;
+}
+
+.pf-v5-c-login__container::before {
+  position: absolute;
+  z-index: 1;
+  inset: 0 auto 0 0;
+  width: 50%;
+  background:
+    linear-gradient(155deg, rgba(23, 43, 28, 0.42), rgba(23, 43, 28, 0.78)),
+    url("../img/auth-pic.jpg") center / cover;
+  content: "";
+}
+
+#kc-header {
+  display: none;
+}
+
+#kc-header-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--farmora-ink);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 21px;
+  font-weight: 700;
+}
+
+#kc-header-wrapper::before {
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  border-radius: 50%;
+  background: #fff url("../img/logo.png") center / contain no-repeat;
+  content: "";
+}
+
+.pf-v5-c-login__main {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  width: 100%;
+  min-height: 0;
+  flex-direction: column;
+  height: 100%;
+  grid-column: 2;
+  grid-row: 1;
+  align-self: stretch;
+  margin: 0;
+  padding: 48px clamp(28px, 5vw, 64px);
+  overflow-y: auto;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.pf-v5-c-login__main > * {
+  width: 100%;
+  max-width: 420px;
+  margin-inline: auto;
+}
+
+/* Vertically centre short forms (login), let long ones (register) start at the top and scroll. */
+.pf-v5-c-login__main > :first-child {
+  margin-top: auto;
+}
+
+.pf-v5-c-login__main > :last-child {
+  margin-bottom: auto;
+}
+
+.pf-v5-c-login__main-body,
+#kc-form-wrapper,
+#kc-form-login,
+#kc-register-form {
+  width: 100%;
+  max-width: 100%;
+}
+
+.pf-v5-c-login__main-body {
+  padding: 0;
+}
+
+#kc-form-login,
+#kc-register-form {
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 12px;
+}
+
+/* Registration: first and last name share a row so the form fits without scrolling. */
+#kc-register-form {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 12px;
+}
+
+#kc-register-form > * {
+  grid-column: 1 / -1;
+}
+
+#kc-register-form > .pf-v5-c-form__group:has(#firstName),
+#kc-register-form > .pf-v5-c-form__group:has(#lastName) {
+  grid-column: auto;
+}
+
+.pf-v5-c-login__main-header {
+  display: block;
+  margin-bottom: 24px;
+  padding: 0;
+  border: 0;
+}
+
+#kc-page-title {
+  margin: 0;
+  color: var(--farmora-ink);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 34px;
+  font-weight: 400;
+  line-height: 1.15;
+  text-align: left;
+}
+
+.pf-v5-c-form__group {
+  margin-bottom: 0;
+}
+
+.pf-v5-c-form__label,
+.pf-v5-c-form__label-text {
+  color: #35453a;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.pf-v5-c-form-control {
+  min-height: 44px;
+  border: 1px solid var(--farmora-line);
+  border-radius: 7px;
+  background: #fff;
+  box-shadow: none;
+}
+
+/* PatternFly draws the bottom border with ::after; the Farmora border is the box border above. */
+.pf-v5-c-form-control::before,
+.pf-v5-c-form-control::after {
+  display: none;
+}
+
+.pf-v5-c-form-control input {
+  min-height: 42px;
+  padding-inline: 12px;
+  color: var(--farmora-ink);
+  font: inherit;
+  font-size: 14px;
+}
+
+.pf-v5-c-form-control:focus-within {
+  border-color: #6a9672;
+  box-shadow: 0 0 0 3px rgba(91, 137, 100, 0.14);
+}
+
+/* Password field + show/hide button read as one control. */
+.pf-v5-c-input-group .pf-v5-c-form-control {
+  border-right: 0;
+  border-radius: 7px 0 0 7px;
+}
+
+.pf-v5-c-button.pf-m-control {
+  min-width: 46px;
+  height: 100%;
+  min-height: 44px;
+  border: 1px solid var(--farmora-line);
+  border-radius: 0 7px 7px 0;
+  color: var(--farmora-muted);
+  background: #fff;
+}
+
+.pf-v5-c-button.pf-m-control::after {
+  display: none;
+}
+
+.pf-v5-c-button.pf-m-control:hover,
+.pf-v5-c-button.pf-m-control:focus-visible {
+  color: var(--farmora-green-dark);
+  background: #f3f7f0;
+}
+
+.pf-v5-c-button.pf-m-primary {
+  min-height: 46px;
+  margin-top: 8px;
+  border: 0;
+  border-radius: 7px;
+  background: var(--farmora-green);
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  transition: background-color 150ms ease, transform 150ms ease;
+}
+
+.pf-v5-c-button.pf-m-primary:hover {
+  background: var(--farmora-green-dark);
+  transform: translateY(-1px);
+}
+
+.pf-v5-c-check {
+  align-items: center;
+  gap: 8px;
+}
+
+.pf-v5-c-check__input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--farmora-green);
+}
+
+.pf-v5-c-check__label {
+  color: #35453a;
+  font-size: 13px;
+}
+
+.pf-v5-c-form__helper-text {
+  margin-top: 10px;
+  font-size: 13px;
+}
+
+.pf-v5-c-login a {
+  color: var(--farmora-green);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.pf-v5-c-login a:hover {
+  color: var(--farmora-green-dark);
+  text-decoration: underline;
+}
+
+/* account_type options: the unlabelled wrapper between the label and the error container. */
+#kc-register-form .pf-v5-c-form__group:has(input[name="account_type"]) > div:not([class*="group-label"]):not([id]) {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+#kc-register-form .pf-v5-c-form__group:has(input[name="account_type"]) > div:not([class*="group-label"]):not([id]) > div {
+  display: flex;
+}
+
+#kc-register-form input[name="account_type"] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+#kc-register-form label[for^="account_type-"] {
+  display: flex;
+  width: 100%;
+  min-height: 64px;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 12px;
+  text-align: center;
+  border: 1px solid var(--farmora-line);
+  border-radius: 9px;
+  color: var(--farmora-ink);
+  background: #fff;
+  font-size: 12px;
+  line-height: 1.4;
+  cursor: pointer;
+  transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
+}
+
+#kc-register-form input[name="account_type"]:checked + label {
+  border-color: var(--farmora-green);
+  background: #e7efdf;
+  box-shadow: inset 0 0 0 1px var(--farmora-green);
+}
+
+#kc-register-form input[name="account_type"]:focus-visible + label {
+  outline: 3px solid rgba(91, 137, 100, 0.35);
+  outline-offset: 2px;
+}
+
+#kc-register-form label[for^="account_type-"]:hover {
+  border-color: #a8c2a8;
+  background: #fbfcf9;
+}
+
+.pf-v5-c-login__main-footer {
+  padding: 16px 0 0;
+  color: var(--farmora-muted);
+  font-size: 13px;
+}
+
+.pf-v5-c-login__main-footer:empty {
+  display: none;
+}
+
+.pf-v5-c-login__main-footer-band {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.farmora-switch-panel {
+  position: absolute;
+  z-index: 3;
+  inset: 0 auto 0 0;
+  display: flex;
+  width: 50%;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 64px clamp(34px, 5vw, 72px);
+  color: #fff;
+}
+
+.farmora-switch-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: auto;
+  color: #fff;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 21px;
+  font-weight: 700;
+}
+
+.farmora-switch-brand img {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #fff;
+  object-fit: contain;
+}
+
+.farmora-switch-eyebrow {
+  margin: 0 0 14px;
+  color: #d5e5bb;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.farmora-switch-panel h2 {
+  max-width: 390px;
+  margin: 0 0 14px;
+  color: #fff;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 42px;
+  font-weight: 400;
+  line-height: 1.08;
+}
+
+.farmora-switch-description {
+  max-width: 360px;
+  margin: 0;
+  color: rgba(255, 255, 255, 0.86);
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+/* "Don't have an account? Create an account" line under the form (set up by auth-panel.js). */
+#kc-info,
+#kc-info-wrapper,
+#kc-registration-container,
+#kc-form-options {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.farmora-switch-line {
+  display: block;
+  margin-top: 20px;
+  color: var(--farmora-muted);
+  font-size: 14px;
+  text-align: center;
+}
+
+.farmora-switch-line a {
+  margin-left: 2px;
+}
+
+@media (max-width: 760px) {
+  .pf-v5-c-login {
+    align-items: flex-start;
+    padding: 14px;
+  }
+
+  .pf-v5-c-login__container {
+    width: min(100%, 520px);
+    height: auto;
+    min-height: 0;
+    max-height: none;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 220px auto;
+    margin: 0 auto;
+    border-radius: 15px;
+  }
+
+  .pf-v5-c-login__container::before {
+    inset: 0 0 auto;
+    width: 100%;
+    height: 220px;
+    background-position: center 42%;
+  }
+
+  .farmora-switch-panel {
+    inset: 0 0 auto;
+    width: 100%;
+    height: 220px;
+    justify-content: flex-end;
+    padding: 18px 22px;
+  }
+
+  .farmora-switch-brand {
+    margin: 0 0 auto;
+    font-size: 18px;
+  }
+
+  .farmora-switch-brand img {
+    width: 30px;
+    height: 30px;
+  }
+
+  .farmora-switch-eyebrow {
+    margin: 0 0 4px;
+    font-size: 9px;
+  }
+
+  .farmora-switch-panel h2 {
+    margin: 0 0 4px;
+    font-size: 24px;
+  }
+
+  .farmora-switch-description {
+    font-size: 12px;
+    line-height: 1.4;
+  }
+
+  .pf-v5-c-login__main {
+    width: min(100%, 520px);
+    grid-column: 1;
+    grid-row: 2;
+    margin: 0 auto;
+    padding: 28px 22px;
+    overflow: visible;
+    box-shadow: none;
+  }
+
+  #kc-page-title {
+    font-size: 30px;
+  }
+
+  #kc-register-form > .pf-v5-c-form__group:has(#firstName),
+  #kc-register-form > .pf-v5-c-form__group:has(#lastName) {
+    grid-column: 1 / -1;
+  }
+
+  #kc-register-form .pf-v5-c-form__group:has(input[name="account_type"]) > div:not([class*="group-label"]):not([id]) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  #kc-register-form label[for^="account_type-"] {
+    min-height: 48px;
+    justify-content: flex-start;
+    text-align: left;
+  }
+
+  .pf-v5-c-login__main-footer {
+    padding-bottom: 16px;
+  }
+}

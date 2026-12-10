@@ -1,0 +1,43 @@
+spring:
+  application:
+    name: agri-supply-demand-api
+  # Local settings such as APP_DB_URL (.env at the repository root, not committed; shared with compose.yml).
+  # Start the API from the repository root; real environment variables still take precedence.
+  config:
+    import: "optional:file:.env[.properties]"
+  # Application database (site configuration). Separate from Keycloak's database; see compose.yml (app-db).
+  datasource:
+    url: ${APP_DB_URL:jdbc:postgresql://localhost:5433/farmora}
+    username: ${APP_DB_USER:farmora}
+    password: ${APP_DB_PASSWORD:farmora-local}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+  # Errors (validation, 404, 409) come back as RFC 9457 problem details with a readable "detail".
+  mvc:
+    problemdetails:
+      enabled: true
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${KEYCLOAK_ISSUER_URI:http://localhost:8081/realms/agri-platform}
+
+server:
+  port: 8082
+
+app:
+  # Service account the admin's user sync uses to read Keycloak's user list (realm-management: view-users only).
+  keycloak:
+    sync:
+      client-id: ${KEYCLOAK_SYNC_CLIENT_ID:farmora-api}
+      client-secret: ${KEYCLOAK_SYNC_CLIENT_SECRET:farmora-api-local-secret}
+  cors:
+    allowed-origin: ${APP_CORS_ALLOWED_ORIGIN:http://localhost:5173}
+  # Python AI service (ai/): policy search and the Gemini assistant. Only this API calls it.
+  assistant:
+    url: ${AI_SERVICE_URL:http://localhost:8000}
+    messages-per-minute: ${ASSISTANT_MESSAGES_PER_MINUTE:10}

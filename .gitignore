@@ -1,0 +1,28 @@
+# Maven
+target/
+
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+
+# IntelliJ IDEA
+.idea/
+*.iml
+
+# VS Code: personal settings stay local; shared extension recommendations may be committed
+.vscode/*
+!.vscode/extensions.json
+
+# Logs
+logs
+*.log
+
+# macOS
+.DS_Store
+._*
+
+# Editor swap files
+*.swp
+*.swo
+*~

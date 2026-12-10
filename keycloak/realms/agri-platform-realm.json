@@ -1,0 +1,137 @@
+{
+  "realm": "agri-platform",
+  "enabled": true,
+  "displayName": "Farmora",
+  "registrationAllowed": true,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "resetPasswordAllowed": true,
+  "rememberMe": true,
+  "loginTheme": "farmora",
+  "eventsListeners": ["jboss-logging", "farmora-role-assigner"],
+  "roles": {
+    "realm": [
+      { "name": "BUYER", "description": "Buys agricultural products" },
+      { "name": "SUPPLIER", "description": "Supplier (farm, cooperative or growers' group) selling produce" },
+      { "name": "COORDINATOR", "description": "Coordinates supply, demand, and delivery" },
+      { "name": "ADMIN", "description": "Platform administrator" }
+    ]
+  },
+  "requiredActions": [
+    {"alias": "CONFIGURE_TOTP", "name": "Configure OTP", "providerId": "CONFIGURE_TOTP", "enabled": true, "defaultAction": false, "priority": 10},
+    {"alias": "TERMS_AND_CONDITIONS", "name": "Terms and Conditions", "providerId": "TERMS_AND_CONDITIONS", "enabled": false, "defaultAction": false, "priority": 20},
+    {"alias": "UPDATE_PASSWORD", "name": "Update Password", "providerId": "UPDATE_PASSWORD", "enabled": true, "defaultAction": false, "priority": 30},
+    {"alias": "UPDATE_PROFILE", "name": "Update Profile", "providerId": "UPDATE_PROFILE", "enabled": true, "defaultAction": false, "priority": 40},
+    {"alias": "VERIFY_EMAIL", "name": "Verify Email", "providerId": "VERIFY_EMAIL", "enabled": true, "defaultAction": false, "priority": 50},
+    {"alias": "delete_account", "name": "Delete Account", "providerId": "delete_account", "enabled": false, "defaultAction": false, "priority": 60},
+    {"alias": "webauthn-register", "name": "Webauthn Register", "providerId": "webauthn-register", "enabled": true, "defaultAction": false, "priority": 70},
+    {"alias": "webauthn-register-passwordless", "name": "Webauthn Register Passwordless", "providerId": "webauthn-register-passwordless", "enabled": true, "defaultAction": false, "priority": 80},
+    {"alias": "VERIFY_PROFILE", "name": "Verify Profile", "providerId": "VERIFY_PROFILE", "enabled": false, "defaultAction": false, "priority": 90},
+    {"alias": "delete_credential", "name": "Delete Credential", "providerId": "delete_credential", "enabled": true, "defaultAction": false, "priority": 100},
+    {"alias": "idp_link", "name": "Linking Identity Provider", "providerId": "idp_link", "enabled": true, "defaultAction": false, "priority": 110},
+    {"alias": "CONFIGURE_RECOVERY_AUTHN_CODES", "name": "Recovery Authentication Codes", "providerId": "CONFIGURE_RECOVERY_AUTHN_CODES", "enabled": true, "defaultAction": false, "priority": 120},
+    {"alias": "update_user_locale", "name": "Update User Locale", "providerId": "update_user_locale", "enabled": true, "defaultAction": false, "priority": 1000}
+  ],
+  "users":
+  [
+    {
+      "username": "farmora.buyer",
+      "email": "buyer@farmora.local",
+      "emailVerified": true,
+      "firstName": "Farmora",
+      "lastName": "Buyer",
+      "enabled": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "Buyer@123",
+          "temporary": false
+        }
+      ],
+      "realmRoles": ["BUYER"]
+    },
+    {
+      "username": "farmora.supplier",
+      "email": "supplier@farmora.local",
+      "emailVerified": true,
+      "firstName": "Farmora",
+      "lastName": "Supplier",
+      "enabled": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "Supplier@123",
+          "temporary": false
+        }
+      ],
+      "realmRoles": ["SUPPLIER"]
+    },
+    {
+      "username": "farmora.coordinator",
+      "email": "coordinator@farmora.local",
+      "emailVerified": true,
+      "firstName": "Farmora",
+      "lastName": "Coordinator",
+      "enabled": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "Coordinator@123",
+          "temporary": false
+        }
+      ],
+      "realmRoles": ["COORDINATOR"]
+    }
+  ]
+,
+  "clients": [
+    {
+      "clientId": "farmora-web",
+      "name": "Farmora Web",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "redirectUris": [
+        "${FRONTEND_URL:http://localhost:5173}/*"
+      ],
+      "webOrigins": [
+        "${FRONTEND_URL:http://localhost:5173}"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "${FRONTEND_URL:http://localhost:5173}/*"
+      },
+      "protocolMappers": [
+        {
+          "name": "account-type-claim",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "consentRequired": false,
+          "config": {
+            "userinfo.token.claim": "true",
+            "user.attribute": "account_type",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "claim.name": "account_type",
+            "jsonType.label": "String"
+          }
+        }
+      ]
+    },
+    {
+      "clientId": "farmora-api",
+      "name": "Farmora API",
+      "description": "Service account the API uses to read the user list for the admin Users page (view-users only).",
+      "enabled": true,
+      "publicClient": false,
+      "secret": "${KEYCLOAK_SYNC_CLIENT_SECRET:farmora-api-local-secret}",
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true
+    }
+  ]
+}

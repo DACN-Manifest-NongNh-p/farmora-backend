@@ -1,0 +1,98 @@
+services:
+  keycloak-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${KEYCLOAK_DB:-keycloak}
+      POSTGRES_USER: ${KEYCLOAK_DB_USER:-keycloak}
+      POSTGRES_PASSWORD: ${KEYCLOAK_DB_PASSWORD:-keycloak-local}
+    volumes:
+      - keycloak-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${APP_DB:-farmora}
+      POSTGRES_USER: ${APP_DB_USER:-farmora}
+      POSTGRES_PASSWORD: ${APP_DB_PASSWORD:-farmora-local}
+    ports:
+      - "5433:5432"
+    volumes:
+      - app-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  keycloak:
+    build:
+      context: ./keycloak
+      args:
+        KEYCLOAK_VERSION: ${KEYCLOAK_VERSION:-26.3.3}
+    image: farmora-keycloak:${KEYCLOAK_VERSION:-26.3.3}
+    command:
+      - start-dev
+      - --import-realm
+      - --spi-theme--static-max-age=-1
+      - --spi-theme--cache-themes=false
+      - --spi-theme--cache-templates=false
+    environment:
+      KC_DB: postgres
+      KC_DB_URL_HOST: keycloak-db
+      KC_DB_URL_DATABASE: ${KEYCLOAK_DB:-keycloak}
+      KC_DB_USERNAME: ${KEYCLOAK_DB_USER:-keycloak}
+      KC_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD:-keycloak-local}
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN:-admin}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:-admin}
+      # Read by the realm import (${FRONTEND_URL:...} placeholders in keycloak/realms/*.json).
+      # They only apply when the realm is first imported into an empty Keycloak database.
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:5173}
+      KEYCLOAK_SYNC_CLIENT_SECRET: ${KEYCLOAK_SYNC_CLIENT_SECRET:-farmora-api-local-secret}
+    ports:
+      - "8081:8080"
+    # The image already contains these files; the mounts let theme and realm edits show without a rebuild.
+    volumes:
+      - ./keycloak/realms:/opt/keycloak/data/import:ro
+      - ./keycloak/user-profile.json:/opt/keycloak/user-profile.json:ro
+      - ./keycloak/themes:/opt/keycloak/themes:ro
+    depends_on:
+      keycloak-db:
+        condition: service_healthy
+
+  # The Spring Boot API in a container. Not started by a plain `docker compose up`:
+  # use `docker compose --profile app up -d --build`. During development run it on the host
+  # (`mvn spring-boot:run`) instead; see README, "Running the API in Docker".
+  api:
+    profiles: ["app"]
+    build: .
+    image: farmora-api
+    environment:
+      APP_DB_URL: jdbc:postgresql://app-db:5432/${APP_DB:-farmora}
+      APP_DB_USER: ${APP_DB_USER:-farmora}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:-farmora-local}
+      # Must equal the issuer in the tokens the browser receives, and be reachable from this container.
+      KEYCLOAK_ISSUER_URI: ${KEYCLOAK_ISSUER_URI:-http://localhost:8081/realms/agri-platform}
+      KEYCLOAK_SYNC_CLIENT_ID: ${KEYCLOAK_SYNC_CLIENT_ID:-farmora-api}
+      KEYCLOAK_SYNC_CLIENT_SECRET: ${KEYCLOAK_SYNC_CLIENT_SECRET:-farmora-api-local-secret}
+      APP_CORS_ALLOWED_ORIGIN: ${APP_CORS_ALLOWED_ORIGIN:-http://localhost:5173}
+      # The AI service runs from its own repository (farmora-ai).
+      AI_SERVICE_URL: ${AI_SERVICE_URL_FROM_DOCKER:-http://host.docker.internal:8000}
+      ASSISTANT_MESSAGES_PER_MINUTE: ${ASSISTANT_MESSAGES_PER_MINUTE:-10}
+    ports:
+      - "8082:8082"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      app-db:
+        condition: service_healthy
+      keycloak:
+        condition: service_started
+
+volumes:
+  keycloak-db-data:
+  app-db-data:

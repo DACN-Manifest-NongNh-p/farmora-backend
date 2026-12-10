@@ -1,0 +1,12 @@
+# Only pom.xml and src/ are needed to build the API image.
+target/
+keycloak/
+docs/
+db/
+.github/
+.env
+.env.*
+.idea/
+.vscode/
+*.iml
+.DS_Store
