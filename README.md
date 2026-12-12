@@ -101,7 +101,7 @@ The frontend must be built with matching values: `VITE_API_URL` = this API's pub
 | Image | Built from | Contents |
 | --- | --- | --- |
 | `farmora-api` | `Dockerfile` | The API jar on a Java 21 JRE; listens on 8082 |
-| `farmora-keycloak` | `keycloak/Dockerfile` | Keycloak + role-assigner extension + login theme + realm import + `user-profile.json` |
+| `farmora-keycloak` | `keycloak/Dockerfile` | Keycloak + role-assigner extension + login theme + realm import (with the registration profile) |
 
 ### Running the API in Docker
 
@@ -114,7 +114,7 @@ The frontend must be built with matching values: `VITE_API_URL` = this API's pub
 - run `start --import-realm` instead of `start-dev`, with `KC_HOSTNAME=https://auth.example.com` and, behind a reverse proxy, `KC_PROXY_HEADERS=xforwarded` and `KC_HTTP_ENABLED=true`;
 - leave theme caching on (drop the `--spi-theme--*` flags) and drop the bind mounts: the image already contains the theme and realm;
 - change `KEYCLOAK_ADMIN_PASSWORD`, `KEYCLOAK_DB_PASSWORD` and `KEYCLOAK_SYNC_CLIENT_SECRET`, and set `FRONTEND_URL` to the frontend's public origin before the first start;
-- apply `user-profile.json` once (`kcadm.sh update users/profile`, see docs/setup);
+- the registration profile (phone, account type) comes with the realm import; `user-profile.json` is the same profile, for applying it to a realm created earlier;
 - configure SMTP in the realm if password-reset emails are needed.
 
 The login theme uses copies of the frontend's `logo.png` and `auth-pic.jpg` (`keycloak/themes/farmora/login/resources/img/`). When the logo changes in `farmora-frontend/src/assets/`, copy it here too.
@@ -140,7 +140,10 @@ The API never reads Keycloak's tables. It gets users from tokens and from the Ke
 | --- | --- | --- |
 | `app_user` | Everyone with a Farmora account, keyed by the **Keycloak id**. No passwords. | `GET /api/me` at each sign-in; `POST /api/admin/users/sync` |
 | `product` | Crop catalog (M02 CROP_TYPE). Switched off, never deleted. | Admin → Products |
-| `crop_category`, `measurement_unit`, `variety`, `quality_standard`, `product_standard`, `quality_grade`, `quality_attribute`, `delivery_zone`, `product_zone` | M02 shared catalogs, seeded by V4 | Migrations |
+| `crop_category`, `measurement_unit`, `variety`, `quality_standard`, `product_standard`, `quality_grade`, `quality_attribute`, `delivery_zone`, `product_zone` | M02 shared catalogs, seeded by V1 | Migrations |
+| `supplier`, `production_area`, `production_area_crop`, `verification_document`, `verification_record` (+ `_document`) | M03 supplier identity and production areas, their evidence files and the coordinator's decisions | `/api/supplier/**`, `/api/coordinator/verification/**` |
+| `buyer`, `buyer_procurement_category`, `buyer_preferred_region`, `buyer_verification_document`, `buyer_verification_record` (+ `_document`) | M04 buyer profile, evidence files, business and representative checks | `/api/buyer/**`, `/api/coordinator/verification/**` |
+| `coordinator`, `verification_event` | Coordinators who took a request; the history of every request (submitted, taken, edited, re-verification) | Verification services |
 | `announcement` | Admin messages with audience and time window | Admin → Announcements |
 | `platform_setting` | Operating rules that differ from the default | Admin → Operating rules |
 | `site_content` | Landing-page text that differs from the default | Admin → Site content |
@@ -156,12 +159,14 @@ Flyway applies `src/main/resources/db/migration/` when the API starts. Hibernate
 
 | Version | File | Adds |
 | --- | --- | --- |
-| V1 | `V1__site_configuration.sql` | `site_content`, `announcement`, `platform_setting`, `product` (+ seed) |
-| V2 | `V2__app_user.sql` | `app_user` |
-| V3 | `V3__app_user_keycloak_sync.sql` | Optional visit times; `enabled`, `registered_at`, `synced_at` |
-| V4 | `V4__brd_alignment_and_catalogs.sql` | `PRODUCER` → `SUPPLIER`, `LOGISTICS` removed; M02 catalogs with seed data |
+| V1 | `V1__core.sql` | `app_user` (with `phone`), site configuration, `product` and the M02 catalogs (+ seed) |
+| V2 | `V2__entity_verification.sql` | M03 supplier identity and production areas, M04 buyer profile, decision records and history (SRD-01) |
 
-Change the schema only with a **new** `V5__….sql`. Never edit an applied file: Flyway checksums them and the API refuses to start. Never alter tables by hand on Neon either. To try a migration safely, create a Neon branch and point `.env` at it.
+The migrations were rebuilt from scratch for SRD-01. A database migrated with the earlier V1–V4 files must be reset: locally `docker compose down -v` (this also resets Keycloak), on Neon a new branch or an emptied database.
+
+Decision records and the history are append-only: database triggers refuse UPDATE and DELETE on them. Evidence files are kept on disk (`APP_STORAGE_DIR`, default `./data/uploads`), not in the database.
+
+Change the schema only with a **new** `V3__….sql`. Never edit an applied file: Flyway checksums them and the API refuses to start. Never alter tables by hand on Neon either. To try a migration safely, create a Neon branch and point `.env` at it.
 
 ## Repository map
 
@@ -170,7 +175,7 @@ Change the schema only with a **new** `V5__….sql`. Never edit an applied file:
 | `src/main/java/com/agrisupply/platform/` | `config/` (security, role mapping), `controller/`, `service/`, `domain/` (entities), `repository/`, `dto/` |
 | `src/main/resources/` | `application.yml`, Flyway migrations |
 | `src/test/` | Controller security tests and service tests |
-| `keycloak/` | `Dockerfile`, realm import, `user-profile.json`, login theme, role-assigner extension, test accounts (`seed/`) |
+| `keycloak/` | `Dockerfile`, realm import (with the registration profile), `user-profile.json`, login theme, role-assigner extension, test accounts (`seed/`) |
 | `db/seed/` | SQL seed for the local test accounts (run by hand, see `keycloak/seed`) |
 | `compose.yml` | `keycloak-db`, `keycloak`, `app-db`, and `api` (profile `app`) |
 | `docs/` | [setup](docs/setup/README.md), [auth](docs/auth/README.md), [admin](docs/admin/README.md) |

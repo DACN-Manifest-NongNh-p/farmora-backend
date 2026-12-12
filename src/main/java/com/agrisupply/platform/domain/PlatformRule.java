@@ -27,6 +27,10 @@ public enum PlatformRule {
             "Hours both sides have to confirm the settlement amount (B8).", 72, 1, 720),
     PAYMENT_REMINDER_DAYS("paymentReminderDays", "Payment reminder", "days",
             "Days before a payment obligation is due that both sides are reminded (B8).", 2, 0, 30),
+    VERIFICATION_TARGET_HOURS("verificationTargetHours", "Verification target", "h",
+            "Hours a coordinator aims to take a submitted profile or production area to a decision; older requests are marked overdue in the queue (B0).", 48, 1, 336),
+    VERIFICATION_RESUBMIT_WAIT_HOURS("verificationResubmitWaitHours", "Wait after rejection", "h",
+            "Hours a rejected profile or production area waits before it can be submitted again as a new review round (B0).", 0, 0, 720),
     MAX_EVIDENCE_FILE_SIZE_MB("maxEvidenceFileSizeMb", "Evidence file size", "MB",
             "MAX_EVIDENCE_FILE_SIZE_MB: largest file accepted as a document or evidence.", 10, 1, 100);
 

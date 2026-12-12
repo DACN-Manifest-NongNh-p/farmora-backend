@@ -42,7 +42,7 @@ class UserControllerSecurityTest {
     @MockitoBean
     private UserService users;
 
-    private static final UserView BUYER = new UserView("b1", "an.buyer", "an@example.com", "An", "Nguyen", true, true, "BUYER",
+    private static final UserView BUYER = new UserView("b1", "an.buyer", "an@example.com", "0901234567", "An", "Nguyen", true, true, "BUYER",
             List.of("BUYER"), Instant.EPOCH, Instant.EPOCH, Instant.EPOCH, null);
 
     @Test

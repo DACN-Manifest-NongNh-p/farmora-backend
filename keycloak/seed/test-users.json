@@ -1,145 +1,559 @@
 {
-  "ifResourceExists": "SKIP",
   "users": [
     {
-      "id": "f0a7a000-0000-4000-8000-000000000101",
+      "id": "f0a7a000-0000-4000-8000-000000000001",
       "username": "admin.quan",
-      "email": "quan.admin@farmora.test",
+      "email": "quan.admin@farmora.local",
       "emailVerified": true,
-      "firstName": "Quan",
-      "lastName": "Nguyen Minh",
+      "firstName": "Quân",
+      "lastName": "Trần",
       "enabled": true,
-      "createdTimestamp": 1767225600000,
-      "credentials": [{ "type": "password", "value": "Test@1234", "temporary": false }],
-      "realmRoles": ["default-roles-agri-platform", "ADMIN"]
+      "attributes": {
+        "phone": [
+          "0902000001"
+        ]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "Test@1234",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "ADMIN"
+      ]
     },
     {
-      "id": "f0a7a000-0000-4000-8000-000000000201",
+      "id": "f0a7a000-0000-4000-8000-000000000002",
       "username": "coord.ha",
-      "email": "ha.coordinator@farmora.test",
+      "email": "ha.coord@farmora.local",
       "emailVerified": true,
-      "firstName": "Ha",
-      "lastName": "Le Thu",
+      "firstName": "Hà",
+      "lastName": "Nguyễn",
       "enabled": true,
-      "createdTimestamp": 1767312000000,
-      "credentials": [{ "type": "password", "value": "Test@1234", "temporary": false }],
-      "realmRoles": ["default-roles-agri-platform", "COORDINATOR"]
+      "attributes": {
+        "phone": [
+          "0902000002"
+        ]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "Test@1234",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "COORDINATOR"
+      ]
     },
     {
-      "id": "f0a7a000-0000-4000-8000-000000000202",
+      "id": "f0a7a000-0000-4000-8000-000000000003",
       "username": "coord.khoa",
-      "email": "khoa.coordinator@farmora.test",
+      "email": "khoa.coord@farmora.local",
       "emailVerified": true,
       "firstName": "Khoa",
-      "lastName": "Tran Dang",
+      "lastName": "Lê",
       "enabled": true,
-      "createdTimestamp": 1785542400000,
-      "credentials": [{ "type": "password", "value": "Test@1234", "temporary": false }],
-      "realmRoles": ["default-roles-agri-platform", "COORDINATOR"]
+      "attributes": {
+        "phone": [
+          "0902000003"
+        ]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "Test@1234",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "COORDINATOR"
+      ]
     },
     {
-      "id": "f0a7a000-0000-4000-8000-000000000301",
+      "id": "f0a7a000-0000-4000-8000-000000000004",
       "username": "supplier.hoaphat",
-      "email": "hoaphat@farmora.test",
+      "email": "hoaphat@farmora.local",
       "emailVerified": true,
-      "firstName": "Phat",
-      "lastName": "Nguyen Van",
+      "firstName": "Phát",
+      "lastName": "Võ",
       "enabled": true,
-      "createdTimestamp": 1768521600000,
-      "attributes": { "account_type": ["SUPPLIER"] },
-      "credentials": [{ "type": "password", "value": "Test@1234", "temporary": false }],
-      "realmRoles": ["default-roles-agri-platform", "SUPPLIER"]
+      "attributes": {
+        "phone": [
+          "0902000004"
+        ],
+        "account_type": [
+          "SUPPLIER"
+        ]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "Test@1234",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "SUPPLIER"
+      ]
     },
     {
-      "id": "f0a7a000-0000-4000-8000-000000000302",
+      "id": "f0a7a000-0000-4000-8000-000000000005",
       "username": "supplier.thuannam",
-      "email": "thuannam@farmora.test",
+      "email": "thuannam@farmora.local",
       "emailVerified": true,
-      "firstName": "Lan",
-      "lastName": "Huynh Thi",
+      "firstName": "Nam",
+      "lastName": "Phạm",
       "enabled": true,
-      "createdTimestamp": 1772323200000,
-      "attributes": { "account_type": ["SUPPLIER"] },
-      "credentials": [{ "type": "password", "value": "Test@1234", "temporary": false }],
-      "realmRoles": ["default-roles-agri-platform", "SUPPLIER"]
+      "attributes": {
+        "phone": [
+          "0902000005"
+        ],
+        "account_type": [
+          "SUPPLIER"
+        ]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "Test@1234",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "SUPPLIER"
+      ]
     },
     {
-      "id": "f0a7a000-0000-4000-8000-000000000303",
+      "id": "f0a7a000-0000-4000-8000-000000000006",
       "username": "supplier.lamha",
-      "email": "lamha@farmora.test",
+      "email": "lamha@farmora.local",
       "emailVerified": false,
-      "firstName": "Bao",
-      "lastName": "K'Ho",
+      "firstName": "Hà",
+      "lastName": "Lâm",
       "enabled": true,
-      "createdTimestamp": 1792800000000,
-      "attributes": { "account_type": ["SUPPLIER"] },
-      "credentials": [{ "type": "password", "value": "Test@1234", "temporary": false }],
-      "realmRoles": ["default-roles-agri-platform", "SUPPLIER"]
+      "attributes": {
+        "phone": [
+          "0902000006"
+        ],
+        "account_type": [
+          "SUPPLIER"
+        ]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "Test@1234",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "SUPPLIER"
+      ]
     },
     {
-      "id": "f0a7a000-0000-4000-8000-000000000401",
+      "id": "f0a7a000-0000-4000-8000-000000000007",
       "username": "buyer.greenbasket",
-      "email": "greenbasket@farmora.test",
+      "email": "greenbasket@farmora.local",
       "emailVerified": true,
-      "firstName": "Mai",
-      "lastName": "Do Thi",
+      "firstName": "Linh",
+      "lastName": "Đỗ",
       "enabled": true,
-      "createdTimestamp": 1769904000000,
-      "attributes": { "account_type": ["BUYER"] },
-      "credentials": [{ "type": "password", "value": "Test@1234", "temporary": false }],
-      "realmRoles": ["default-roles-agri-platform", "BUYER"]
+      "attributes": {
+        "phone": [
+          "0902000007"
+        ],
+        "account_type": [
+          "BUYER"
+        ]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "Test@1234",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "BUYER"
+      ]
     },
     {
-      "id": "f0a7a000-0000-4000-8000-000000000402",
+      "id": "f0a7a000-0000-4000-8000-000000000008",
       "username": "buyer.bepviet",
-      "email": "bepviet@farmora.test",
+      "email": "bepviet@farmora.local",
       "emailVerified": true,
-      "firstName": "Duc",
-      "lastName": "Pham Minh",
+      "firstName": "Tuấn",
+      "lastName": "Hoàng",
       "enabled": true,
-      "createdTimestamp": 1777593600000,
-      "attributes": { "account_type": ["BUYER"] },
-      "credentials": [{ "type": "password", "value": "Test@1234", "temporary": false }],
-      "realmRoles": ["default-roles-agri-platform", "BUYER"]
+      "attributes": {
+        "phone": [
+          "0902000008"
+        ],
+        "account_type": [
+          "BUYER"
+        ]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "Test@1234",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "BUYER"
+      ]
     },
     {
-      "id": "f0a7a000-0000-4000-8000-000000000403",
+      "id": "f0a7a000-0000-4000-8000-000000000009",
       "username": "buyer.locked",
-      "email": "locked.buyer@farmora.test",
+      "email": "locked@farmora.local",
       "emailVerified": true,
-      "firstName": "Tam",
-      "lastName": "Vu Thanh",
+      "firstName": "Khóa",
+      "lastName": "Tài Khoản",
       "enabled": false,
-      "createdTimestamp": 1771200000000,
-      "attributes": { "account_type": ["BUYER"] },
-      "credentials": [{ "type": "password", "value": "Test@1234", "temporary": false }],
-      "realmRoles": ["default-roles-agri-platform", "BUYER"]
+      "attributes": {
+        "phone": [
+          "0902000009"
+        ],
+        "account_type": [
+          "BUYER"
+        ]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "Test@1234",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "BUYER"
+      ]
     },
     {
-      "id": "f0a7a000-0000-4000-8000-000000000601",
+      "id": "f0a7a000-0000-4000-8000-000000000010",
       "username": "coop.mientay",
-      "email": "mientay.coop@farmora.test",
+      "email": "mientay@farmora.local",
       "emailVerified": true,
-      "firstName": "Sang",
-      "lastName": "Tran Van",
+      "firstName": "Hợp tác xã",
+      "lastName": "Miền Tây",
       "enabled": true,
-      "createdTimestamp": 1775520000000,
-      "attributes": { "account_type": ["SUPPLIER"] },
-      "credentials": [{ "type": "password", "value": "Test@1234", "temporary": false }],
-      "realmRoles": ["default-roles-agri-platform", "SUPPLIER", "BUYER"]
+      "attributes": {
+        "phone": [
+          "0902000010"
+        ],
+        "account_type": [
+          "SUPPLIER"
+        ]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "Test@1234",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "SUPPLIER"
+      ]
     },
     {
-      "id": "f0a7a000-0000-4000-8000-000000000701",
+      "id": "f0a7a000-0000-4000-8000-000000000011",
       "username": "pending.norole",
-      "email": "pending@farmora.test",
+      "email": "pending@farmora.local",
       "emailVerified": true,
-      "firstName": "Nhi",
-      "lastName": "Ho Yen",
+      "firstName": "Chưa",
+      "lastName": "Phân Vai",
       "enabled": true,
-      "createdTimestamp": 1793059200000,
-      "attributes": { "account_type": ["BUYER"] },
-      "credentials": [{ "type": "password", "value": "Test@1234", "temporary": false }],
-      "realmRoles": ["default-roles-agri-platform"]
+      "attributes": {
+        "phone": [
+          "0902000011"
+        ],
+        "account_type": [
+          "BUYER"
+        ]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "Test@1234",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "id": "f0a7a000-0000-4000-8000-000000000012",
+      "username": "ncc.nguyenvantam",
+      "email": "tam.nguyenvan@gmail.test",
+      "emailVerified": true,
+      "firstName": "Tám",
+      "lastName": "Nguyễn Văn",
+      "enabled": true,
+      "attributes": {
+        "phone": [
+          "0918235476"
+        ],
+        "account_type": [
+          "SUPPLIER"
+        ]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "Test@1234",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "SUPPLIER"
+      ]
+    },
+    {
+      "id": "f0a7a000-0000-4000-8000-000000000013",
+      "username": "ncc.xoaibahung",
+      "email": "xoaibahung.caolanh@gmail.test",
+      "emailVerified": true,
+      "firstName": "Hùng",
+      "lastName": "Trần Văn",
+      "enabled": true,
+      "attributes": {
+        "phone": [
+          "0939441208"
+        ],
+        "account_type": [
+          "SUPPLIER"
+        ]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "Test@1234",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "SUPPLIER"
+      ]
+    },
+    {
+      "id": "f0a7a000-0000-4000-8000-000000000014",
+      "username": "ncc.htxhamminh",
+      "email": "htx.thanhlonghamminh@gmail.test",
+      "emailVerified": true,
+      "firstName": "Lợi",
+      "lastName": "Phạm Văn",
+      "enabled": true,
+      "attributes": {
+        "phone": [
+          "0913726094"
+        ],
+        "account_type": [
+          "SUPPLIER"
+        ]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "Test@1234",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "SUPPLIER"
+      ]
+    },
+    {
+      "id": "f0a7a000-0000-4000-8000-000000000015",
+      "username": "ncc.xanhkrongpac",
+      "email": "lienhe@nongsanxanhkp.vn.test",
+      "emailVerified": true,
+      "firstName": "Hạnh",
+      "lastName": "Y Niê",
+      "enabled": true,
+      "attributes": {
+        "phone": [
+          "0905618342"
+        ],
+        "account_type": [
+          "SUPPLIER"
+        ]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "Test@1234",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "SUPPLIER"
+      ]
+    },
+    {
+      "id": "f0a7a000-0000-4000-8000-000000000016",
+      "username": "ncc.lethimydung",
+      "email": "mydung.mocay@gmail.test",
+      "emailVerified": true,
+      "firstName": "Dung",
+      "lastName": "Lê Thị Mỹ",
+      "enabled": true,
+      "attributes": {
+        "phone": [
+          "0987320516"
+        ],
+        "account_type": [
+          "SUPPLIER"
+        ]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "Test@1234",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "SUPPLIER"
+      ]
+    },
+    {
+      "id": "f0a7a000-0000-4000-8000-000000000017",
+      "username": "ncc.vuonlongkhanh",
+      "email": "saurieng.longkhanh@gmail.test",
+      "emailVerified": true,
+      "firstName": "Thắng",
+      "lastName": "Đỗ Đức",
+      "enabled": true,
+      "attributes": {
+        "phone": [
+          "0976154820"
+        ],
+        "account_type": [
+          "SUPPLIER"
+        ]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "Test@1234",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "SUPPLIER"
+      ]
+    },
+    {
+      "id": "f0a7a000-0000-4000-8000-000000000018",
+      "username": "mua.phuongnamviet",
+      "email": "thumua@phuongnamviet.vn.test",
+      "emailVerified": true,
+      "firstName": "Ngọc",
+      "lastName": "Võ Thị Bích",
+      "enabled": true,
+      "attributes": {
+        "phone": [
+          "02838621456"
+        ],
+        "account_type": [
+          "BUYER"
+        ]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "Test@1234",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "BUYER"
+      ]
+    },
+    {
+      "id": "f0a7a000-0000-4000-8000-000000000019",
+      "username": "mua.cuulongvang",
+      "email": "purchasing@cuulongvang.vn.test",
+      "emailVerified": true,
+      "firstName": "Khang",
+      "lastName": "Huỳnh Minh",
+      "enabled": true,
+      "attributes": {
+        "phone": [
+          "02923817740"
+        ],
+        "account_type": [
+          "BUYER"
+        ]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "Test@1234",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "BUYER"
+      ]
+    },
+    {
+      "id": "f0a7a000-0000-4000-8000-000000000020",
+      "username": "mua.bepmoc",
+      "email": "bep@bepmoc.vn.test",
+      "emailVerified": true,
+      "firstName": "Thu",
+      "lastName": "Nguyễn Hoài",
+      "enabled": true,
+      "attributes": {
+        "phone": [
+          "02437366209"
+        ],
+        "account_type": [
+          "BUYER"
+        ]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "Test@1234",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "BUYER"
+      ]
+    },
+    {
+      "id": "f0a7a000-0000-4000-8000-000000000021",
+      "username": "mua.minhchau",
+      "email": "taphoaminhchau@gmail.test",
+      "emailVerified": true,
+      "firstName": "Châu",
+      "lastName": "Lý Minh",
+      "enabled": true,
+      "attributes": {
+        "phone": [
+          "0934806217"
+        ],
+        "account_type": [
+          "BUYER"
+        ]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "Test@1234",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "BUYER"
+      ]
     }
   ]
 }

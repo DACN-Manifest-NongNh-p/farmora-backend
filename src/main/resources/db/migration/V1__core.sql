@@ -1,32 +1,70 @@
--- Aligns the stored configuration with the BRDs and adds the shared catalogs of M02
--- (docs/data-specification/farmora_data_specification.md §5).
+-- Farmora application database, part 1: accounts, site configuration and the shared catalogs (M01, M02).
+-- docs/data-specification/farmora_data_specification.md §4, §5. Part 2 (V2) holds entity verification (M03, M04).
 --
---  * Roles: PRODUCER is now SUPPLIER; the LOGISTICS role is gone (carriers are a directory, B5).
---  * Operating rules: the hold / deposit / cold-chain thresholds of the old prototype are replaced by
---    the deadlines and limits of B3–B8 (defaults live in PlatformRule; only overrides are stored).
---  * Products: the product table is the CROP_TYPE of M02. Freshness / cold-chain flags are dropped.
---
--- Ids stay BIGSERIAL like the rest of this schema (the spec's UUIDs are a modelling choice, not a rule).
+-- Keycloak stays the source of truth for logins, passwords and roles. app_user is the user_account of M01:
+-- a copy of each Keycloak account so the rest of the schema can refer to people.
 
--- ── Roles and audiences ────────────────────────────────────────────────────
+-- ── M01 Accounts ───────────────────────────────────────────────────────────
 
-UPDATE announcement SET audiences = REPLACE(audiences, 'PRODUCER', 'SUPPLIER');
-UPDATE announcement SET audiences = TRIM(BOTH ',' FROM REPLACE(REPLACE(audiences, 'LOGISTICS', ''), ',,', ','));
-DELETE FROM announcement WHERE audiences = '';
-COMMENT ON COLUMN announcement.audiences IS 'Comma-separated audiences: PUBLIC, SUPPLIER, BUYER, COORDINATOR';
+CREATE TABLE app_user (
+    -- Keycloak user id (the token's "sub"); the user_id that supplier, buyer and coordinator rows refer to.
+    keycloak_id VARCHAR(36) PRIMARY KEY,
+    username VARCHAR(100) NOT NULL,
+    email VARCHAR(254),
+    -- Required at registration for every self-registered account (SRD01-D10). Vietnamese format.
+    phone VARCHAR(20),
+    first_name VARCHAR(100),
+    last_name VARCHAR(100),
+    email_verified BOOLEAN NOT NULL DEFAULT FALSE,
+    -- What the user picked at sign-up: SUPPLIER or BUYER (null for accounts Farmora creates).
+    account_type VARCHAR(20) CHECK (account_type IN ('SUPPLIER', 'BUYER')),
+    -- Comma-separated Farmora roles at the last sign-in or sync: SUPPLIER, BUYER, COORDINATOR, ADMIN.
+    -- One account holds one role (SRD01-D02).
+    roles VARCHAR(200) NOT NULL DEFAULT '',
+    enabled BOOLEAN NOT NULL DEFAULT TRUE,
+    registered_at TIMESTAMPTZ,
+    first_seen_at TIMESTAMPTZ,
+    last_seen_at TIMESTAMPTZ,
+    synced_at TIMESTAMPTZ
+);
 
-UPDATE app_user SET account_type = 'SUPPLIER' WHERE account_type = 'PRODUCER';
-UPDATE app_user SET account_type = NULL WHERE account_type = 'LOGISTICS';
-UPDATE app_user SET roles = REPLACE(roles, 'PRODUCER', 'SUPPLIER') WHERE roles LIKE '%PRODUCER%';
-UPDATE app_user SET roles = TRIM(BOTH ',' FROM REPLACE(REPLACE(roles, 'LOGISTICS', ''), ',,', ',')) WHERE roles LIKE '%LOGISTICS%';
+CREATE INDEX app_user_last_seen_idx ON app_user (last_seen_at DESC);
 
--- ── Operating rules ────────────────────────────────────────────────────────
+-- ── Site configuration an ADMIN edits in the app ───────────────────────────
 
-DELETE FROM platform_setting
-WHERE setting_key IN ('autoMatchMinScore', 'lockMinutes', 'depositPercent', 'signOffKg', 'holdHours',
-                      'holdWarningHours', 'dueSoonDays', 'sellSoonDays', 'coldChainMin', 'coldChainMax');
+-- Text on public pages. Only overrides are stored; the frontend has the defaults.
+CREATE TABLE site_content (
+    content_key VARCHAR(100) PRIMARY KEY,
+    content_value TEXT NOT NULL,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_by VARCHAR(100)
+);
 
--- ── M02 catalogs ───────────────────────────────────────────────────────────
+-- Banners shown to chosen audiences, optionally for a time window.
+CREATE TABLE announcement (
+    id BIGSERIAL PRIMARY KEY,
+    message VARCHAR(280) NOT NULL,
+    tone VARCHAR(20) NOT NULL CHECK (tone IN ('INFO', 'WARNING', 'URGENT')),
+    -- Comma-separated audiences: PUBLIC, SUPPLIER, BUYER, COORDINATOR.
+    audiences VARCHAR(200) NOT NULL,
+    starts_at TIMESTAMPTZ,
+    ends_at TIMESTAMPTZ,
+    active BOOLEAN NOT NULL DEFAULT TRUE,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_by VARCHAR(100)
+);
+
+-- Operating rules (SYSTEM_CONFIGURATION, §5.10). Defaults and ranges live in code (PlatformRule);
+-- only values an admin changed are stored.
+CREATE TABLE platform_setting (
+    setting_key VARCHAR(60) PRIMARY KEY,
+    setting_value NUMERIC(12, 2) NOT NULL,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_by VARCHAR(100)
+);
+
+-- ── M02 Catalogs ───────────────────────────────────────────────────────────
 
 -- §5.2 Top-level groups of produce.
 CREATE TABLE crop_category (
@@ -77,19 +115,39 @@ INSERT INTO measurement_unit (unit_code, unit_name, symbol, unit_category, conve
     ('CARTON', 'Thùng carton', 'thùng', 'PACKAGING_UNIT', 1, 0, TRUE),
     ('CRATE', 'Sọt', 'sọt', 'PACKAGING_UNIT', 1, 0, FALSE);
 
--- §5.3 CROP_TYPE: the existing product table gets its catalog links.
-ALTER TABLE product DROP COLUMN cold_chain;
-ALTER TABLE product ADD CONSTRAINT product_category_fk FOREIGN KEY (category) REFERENCES crop_category (category_code);
-ALTER TABLE product ADD COLUMN default_unit_id BIGINT REFERENCES measurement_unit (id);
-ALTER TABLE product ADD COLUMN scientific_name VARCHAR(150);
-ALTER TABLE product ADD COLUMN default_season VARCHAR(50);
-ALTER TABLE product ADD COLUMN shelf_life_days SMALLINT CHECK (shelf_life_days > 0);
-UPDATE product SET default_unit_id = (SELECT id FROM measurement_unit WHERE unit_code = 'KG');
-UPDATE product SET scientific_name = 'Hylocereus undatus', default_season = 'QUANH_NAM' WHERE name = 'Dragon fruit';
-UPDATE product SET scientific_name = 'Mangifera indica', default_season = 'DONG_XUAN' WHERE name = 'Mango';
-UPDATE product SET scientific_name = 'Citrus maxima', default_season = 'QUANH_NAM' WHERE name = 'Pomelo';
-UPDATE product SET scientific_name = 'Persea americana' WHERE name = 'Avocado';
-UPDATE product SET scientific_name = 'Durio zibethinus' WHERE name = 'Durian';
+-- §5.3 CROP_TYPE. Kept under the name "product": the admin Products page and /api/public/site use it.
+CREATE TABLE product (
+    id BIGSERIAL PRIMARY KEY,
+    name VARCHAR(80) NOT NULL UNIQUE,
+    name_vi VARCHAR(80),
+    category VARCHAR(20) NOT NULL REFERENCES crop_category (category_code),
+    default_unit_id BIGINT REFERENCES measurement_unit (id),
+    scientific_name VARCHAR(150),
+    default_season VARCHAR(50),
+    shelf_life_days SMALLINT CHECK (shelf_life_days > 0),
+    active BOOLEAN NOT NULL DEFAULT TRUE,
+    sort_order INTEGER NOT NULL DEFAULT 0,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_by VARCHAR(100)
+);
+
+INSERT INTO product (name, name_vi, category, default_unit_id, scientific_name, default_season, sort_order)
+SELECT p.name, p.name_vi, 'FRUIT', u.id, p.scientific_name, p.default_season, p.sort_order
+FROM (VALUES
+    ('Dragon fruit', 'Thanh long', 'Hylocereus undatus', 'QUANH_NAM', 10),
+    ('Mango', 'Xoài', 'Mangifera indica', 'DONG_XUAN', 20),
+    ('Pomelo', 'Bưởi', 'Citrus maxima', 'QUANH_NAM', 30),
+    ('Avocado', 'Bơ', 'Persea americana', NULL, 40),
+    ('Durian', 'Sầu riêng', 'Durio zibethinus', NULL, 50),
+    ('Rambutan', 'Chôm chôm', NULL, NULL, 60),
+    ('Longan', 'Nhãn', NULL, NULL, 70),
+    ('Lychee', 'Vải thiều', NULL, NULL, 80),
+    ('Mangosteen', 'Măng cụt', NULL, NULL, 90),
+    ('Banana', 'Chuối', NULL, NULL, 100),
+    ('Pineapple', 'Dứa', NULL, NULL, 110)
+) AS p (name, name_vi, scientific_name, default_season, sort_order)
+CROSS JOIN measurement_unit u
+WHERE u.unit_code = 'KG';
 
 -- §5.4 Varieties of a crop type.
 CREATE TABLE variety (
@@ -147,7 +205,7 @@ CREATE TABLE product_standard (
 INSERT INTO product_standard (product_id, standard_id)
 SELECT p.id, s.id FROM product p CROSS JOIN quality_standard s WHERE s.standard_code IN ('VIETGAP', 'GLOBALGAP', 'ORGANIC');
 
--- §5.7 Quality grades per crop type; rank 1 is the best (matching checks sell rank <= buy rank).
+-- §5.7 Quality grades per crop type; rank 1 is the best.
 CREATE TABLE quality_grade (
     id BIGSERIAL PRIMARY KEY,
     product_id BIGINT NOT NULL REFERENCES product (id),
@@ -197,7 +255,7 @@ CROSS JOIN (VALUES
 JOIN measurement_unit u ON u.unit_code = a.unit_code
 WHERE p.category = 'FRUIT';
 
--- §5.9 Delivery zones used by buyers' preferred regions, trade orders (B3.3) and transport plans (B5).
+-- §5.9 Delivery zones.
 CREATE TABLE delivery_zone (
     id BIGSERIAL PRIMARY KEY,
     zone_code VARCHAR(30) NOT NULL UNIQUE,

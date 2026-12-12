@@ -6,6 +6,7 @@ import org.keycloak.events.EventListenerProviderFactory;
 import org.keycloak.models.KeycloakSession;
 import org.keycloak.models.KeycloakSessionFactory;
 
+/** Registers the listener as {@code farmora-role-assigner}; the realm lists it in eventsListeners. */
 public class RoleAssignerEventListenerProviderFactory implements EventListenerProviderFactory {
 
     public static final String PROVIDER_ID = "farmora-role-assigner";

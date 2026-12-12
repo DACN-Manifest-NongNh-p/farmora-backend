@@ -31,22 +31,24 @@ docker compose ps
 
 Wait until `keycloak-db` and `app-db` are `healthy` and `keycloak` is `Up`. `app-db` is the API's own PostgreSQL database (site content, announcements, operating rules, product catalog), published on host port 5433; the API creates its tables with Flyway on first start. On first startup, Keycloak imports `keycloak/realms/agri-platform-realm.json`, replacing `${FRONTEND_URL}` and `${KEYCLOAK_SYNC_CLIENT_SECRET}` with the values from `.env`. Open the admin console at `http://localhost:8081/admin`; default local credentials are `admin` / `admin` unless overridden in `.env`.
 
-### Apply the registration account-type field
+### Registration profile: phone and account type
 
-Keycloak stores User Profile configuration separately from the realm import JSON. Apply `account_type` once after the realm exists:
+The realm import contains the registration profile: a required Vietnamese phone number and the required `account_type` choice (Buyer / Supplier). A new Keycloak database needs no extra step. The phone number reaches the API as the `phone` claim.
+
+`keycloak/user-profile.json` is the same profile on its own. Apply it only to a realm imported before the profile was part of the import:
 
 ```powershell
 docker compose exec keycloak /opt/keycloak/bin/kcadm.sh config credentials --server http://localhost:8080 --realm master --user admin --password admin
 docker compose exec keycloak /opt/keycloak/bin/kcadm.sh update users/profile -r agri-platform -f /opt/keycloak/user-profile.json
 ```
 
-If `KEYCLOAK_ADMIN` or `KEYCLOAK_ADMIN_PASSWORD` differs in `.env`, substitute those values in the credentials command. The profile JSON is mounted separately at `/opt/keycloak/user-profile.json`; it is intentionally outside the realm-import folder.
+If `KEYCLOAK_ADMIN` or `KEYCLOAK_ADMIN_PASSWORD` differs in `.env`, substitute those values in the credentials command. Such a realm also lacks the `phone-claim` mapper of the `farmora-web` client; the simplest fix locally is a reset (`docker compose down -v`).
 
 ### Create the user-sync client (realms imported before it existed)
 
 The admin's Users page reads every account through the Keycloak Admin API as the `farmora-api` service account, which has only `realm-management` → `view-users`.
 
-- **New Keycloak database:** the client comes with the realm import.
+- **New Keycloak database:** the client and its `view-users` role come with the realm import.
 - **Realm imported earlier:** create the client once:
 
 ```powershell
@@ -59,18 +61,16 @@ The API uses `KEYCLOAK_SYNC_CLIENT_ID` / `KEYCLOAK_SYNC_CLIENT_SECRET`, defaulti
 
 The login theme and realm/client are imported from files. Because the Keycloak database persists, editing the realm import JSON does not overwrite an existing realm. Use the Admin Console or `kcadm.sh` for live realm changes. The theme directory is mounted with caching disabled for local development, so CSS/JS edits can be checked by refreshing the browser.
 
-### Upgrading a realm created before the BRD alignment
+### Resetting after the SRD-01 rebuild
 
-Older realms have the `PRODUCER` and `LOGISTICS` roles instead of `SUPPLIER`. On an existing Keycloak database, rebuild the role-assigner extension (`docker compose build keycloak`), then run:
+The Flyway migrations and the realm import were rebuilt from scratch for entity verification (SRD-01). A local setup created with the earlier files must start empty:
 
 ```powershell
-docker compose up -d keycloak
-docker compose exec keycloak /opt/keycloak/bin/kcadm.sh config credentials --server http://localhost:8080 --realm master --user admin --password admin
-docker compose exec keycloak /opt/keycloak/bin/kcadm.sh create roles -r agri-platform -s name=SUPPLIER -s "description=Farm household, cooperative or business that supplies produce"
-docker compose exec keycloak /opt/keycloak/bin/kcadm.sh update users/profile -r agri-platform -f /opt/keycloak/user-profile.json
+docker compose down -v
+docker compose up -d --build
 ```
 
-Then, for each former producer account, add `SUPPLIER` (`kcadm.sh add-roles -r agri-platform --uusername <user> --rolename SUPPLIER`) and set its `account_type` attribute to `SUPPLIER`. Former logistics accounts have no area any more and can be disabled. The API's Flyway migration `V4` converts the copies stored in `app_user` and the announcement audiences on its next start. The simplest alternative for a local machine is `docker compose down -v` followed by a fresh import (this deletes local users).
+This deletes the local Keycloak users and the app database. On Neon, point `APP_DB_URL` at a new branch or an emptied database: Flyway refuses to start on a database that holds the earlier migration history.
 
 ## 3. Start the Spring Boot API
 
@@ -141,13 +141,13 @@ Stop services but keep the database volume with:
 docker compose down
 ```
 
-`docker compose down -v` deletes the Keycloak PostgreSQL volume, including local users and realm state. Use it only when intentionally resetting local identity data; after re-importing the realm, apply `user-profile.json` again.
+`docker compose down -v` deletes the Keycloak and app database volumes, including local users and realm state. Use it only when intentionally resetting local data; the next start imports the realm (with its registration profile) again.
 
 ## Troubleshooting
 
 - **Spring Whitelabel page at `localhost:8081`:** the request reached Spring instead of Keycloak. Confirm Compose maps `8081:8080` and do not set Spring to host port `8081`.
 - **Backend fails with “Port already in use”:** check host port `8082`. The API is configured for `8082`; stop the process using that port or update both the backend and `VITE_API_URL`.
 - **Keycloak login says invalid redirect URI:** use the Vite origin `http://localhost:5173`; update the `farmora-web` client if intentionally using another port.
-- **Signup has no account-type choices:** apply the User Profile JSON using the kcadm commands above. Importing an existing realm does not automatically reapply it.
+- **Signup has no phone or account-type field:** the realm was imported before the profile was part of the import. Apply `user-profile.json` with the kcadm commands above, or reset locally.
 - **Forgot Password does not send an email:** configure SMTP under the realm's email settings; no local mail server is included.
 - **API returns 401:** ensure the backend is running, initialize/login through the SPA, and call protected APIs through `apiFetch()` so it attaches a current Bearer token.

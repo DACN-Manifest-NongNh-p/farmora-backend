@@ -32,6 +32,10 @@ public class SecurityConfig {
                         // Site configuration (page text, rules, products, announcements) is read by everyone.
                         .requestMatchers(HttpMethod.GET, "/api/public/**").permitAll()
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
+                        // Entity verification (SRD-01): each side reaches only its own profile.
+                        .requestMatchers("/api/supplier/**").hasRole("SUPPLIER")
+                        .requestMatchers("/api/buyer/**").hasRole("BUYER")
+                        .requestMatchers("/api/coordinator/**").hasRole("COORDINATOR")
                         .requestMatchers("/api/**").authenticated()
                         .anyRequest().permitAll())
                 .oauth2ResourceServer(resourceServer -> resourceServer
@@ -52,4 +56,4 @@ public class SecurityConfig {
         return source;
     }
 }
-
+

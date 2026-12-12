@@ -7,33 +7,152 @@
   "duplicateEmailsAllowed": false,
   "resetPasswordAllowed": true,
   "rememberMe": true,
+  "verifyEmail": false,
   "loginTheme": "farmora",
-  "eventsListeners": ["jboss-logging", "farmora-role-assigner"],
+  "eventsListeners": [
+    "jboss-logging",
+    "farmora-role-assigner"
+  ],
   "roles": {
     "realm": [
-      { "name": "BUYER", "description": "Buys agricultural products" },
-      { "name": "SUPPLIER", "description": "Supplier (farm, cooperative or growers' group) selling produce" },
-      { "name": "COORDINATOR", "description": "Coordinates supply, demand, and delivery" },
-      { "name": "ADMIN", "description": "Platform administrator" }
+      {
+        "name": "BUYER",
+        "description": "Buys agricultural products"
+      },
+      {
+        "name": "SUPPLIER",
+        "description": "Farm household, cooperative or business that supplies produce"
+      },
+      {
+        "name": "COORDINATOR",
+        "description": "Verifies accounts and coordinates supply, demand and delivery"
+      },
+      {
+        "name": "ADMIN",
+        "description": "Platform administrator"
+      }
     ]
   },
   "requiredActions": [
-    {"alias": "CONFIGURE_TOTP", "name": "Configure OTP", "providerId": "CONFIGURE_TOTP", "enabled": true, "defaultAction": false, "priority": 10},
-    {"alias": "TERMS_AND_CONDITIONS", "name": "Terms and Conditions", "providerId": "TERMS_AND_CONDITIONS", "enabled": false, "defaultAction": false, "priority": 20},
-    {"alias": "UPDATE_PASSWORD", "name": "Update Password", "providerId": "UPDATE_PASSWORD", "enabled": true, "defaultAction": false, "priority": 30},
-    {"alias": "UPDATE_PROFILE", "name": "Update Profile", "providerId": "UPDATE_PROFILE", "enabled": true, "defaultAction": false, "priority": 40},
-    {"alias": "VERIFY_EMAIL", "name": "Verify Email", "providerId": "VERIFY_EMAIL", "enabled": true, "defaultAction": false, "priority": 50},
-    {"alias": "delete_account", "name": "Delete Account", "providerId": "delete_account", "enabled": false, "defaultAction": false, "priority": 60},
-    {"alias": "webauthn-register", "name": "Webauthn Register", "providerId": "webauthn-register", "enabled": true, "defaultAction": false, "priority": 70},
-    {"alias": "webauthn-register-passwordless", "name": "Webauthn Register Passwordless", "providerId": "webauthn-register-passwordless", "enabled": true, "defaultAction": false, "priority": 80},
-    {"alias": "VERIFY_PROFILE", "name": "Verify Profile", "providerId": "VERIFY_PROFILE", "enabled": false, "defaultAction": false, "priority": 90},
-    {"alias": "delete_credential", "name": "Delete Credential", "providerId": "delete_credential", "enabled": true, "defaultAction": false, "priority": 100},
-    {"alias": "idp_link", "name": "Linking Identity Provider", "providerId": "idp_link", "enabled": true, "defaultAction": false, "priority": 110},
-    {"alias": "CONFIGURE_RECOVERY_AUTHN_CODES", "name": "Recovery Authentication Codes", "providerId": "CONFIGURE_RECOVERY_AUTHN_CODES", "enabled": true, "defaultAction": false, "priority": 120},
-    {"alias": "update_user_locale", "name": "Update User Locale", "providerId": "update_user_locale", "enabled": true, "defaultAction": false, "priority": 1000}
+    {
+      "alias": "CONFIGURE_TOTP",
+      "name": "Configure OTP",
+      "providerId": "CONFIGURE_TOTP",
+      "enabled": true,
+      "defaultAction": false,
+      "priority": 10
+    },
+    {
+      "alias": "TERMS_AND_CONDITIONS",
+      "name": "Terms and Conditions",
+      "providerId": "TERMS_AND_CONDITIONS",
+      "enabled": false,
+      "defaultAction": false,
+      "priority": 20
+    },
+    {
+      "alias": "UPDATE_PASSWORD",
+      "name": "Update Password",
+      "providerId": "UPDATE_PASSWORD",
+      "enabled": true,
+      "defaultAction": false,
+      "priority": 30
+    },
+    {
+      "alias": "UPDATE_PROFILE",
+      "name": "Update Profile",
+      "providerId": "UPDATE_PROFILE",
+      "enabled": true,
+      "defaultAction": false,
+      "priority": 40
+    },
+    {
+      "alias": "VERIFY_EMAIL",
+      "name": "Verify Email",
+      "providerId": "VERIFY_EMAIL",
+      "enabled": true,
+      "defaultAction": false,
+      "priority": 50
+    },
+    {
+      "alias": "delete_account",
+      "name": "Delete Account",
+      "providerId": "delete_account",
+      "enabled": false,
+      "defaultAction": false,
+      "priority": 60
+    },
+    {
+      "alias": "webauthn-register",
+      "name": "Webauthn Register",
+      "providerId": "webauthn-register",
+      "enabled": true,
+      "defaultAction": false,
+      "priority": 70
+    },
+    {
+      "alias": "webauthn-register-passwordless",
+      "name": "Webauthn Register Passwordless",
+      "providerId": "webauthn-register-passwordless",
+      "enabled": true,
+      "defaultAction": false,
+      "priority": 80
+    },
+    {
+      "alias": "VERIFY_PROFILE",
+      "name": "Verify Profile",
+      "providerId": "VERIFY_PROFILE",
+      "enabled": false,
+      "defaultAction": false,
+      "priority": 90
+    },
+    {
+      "alias": "delete_credential",
+      "name": "Delete Credential",
+      "providerId": "delete_credential",
+      "enabled": true,
+      "defaultAction": false,
+      "priority": 100
+    },
+    {
+      "alias": "idp_link",
+      "name": "Linking Identity Provider",
+      "providerId": "idp_link",
+      "enabled": true,
+      "defaultAction": false,
+      "priority": 110
+    },
+    {
+      "alias": "CONFIGURE_RECOVERY_AUTHN_CODES",
+      "name": "Recovery Authentication Codes",
+      "providerId": "CONFIGURE_RECOVERY_AUTHN_CODES",
+      "enabled": true,
+      "defaultAction": false,
+      "priority": 120
+    },
+    {
+      "alias": "update_user_locale",
+      "name": "Update User Locale",
+      "providerId": "update_user_locale",
+      "enabled": true,
+      "defaultAction": false,
+      "priority": 1000
+    }
   ],
-  "users":
-  [
+  "components": {
+    "org.keycloak.userprofile.UserProfileProvider": [
+      {
+        "providerId": "declarative-user-profile",
+        "subComponents": {},
+        "config": {
+          "kc.user.profile.config": [
+            "{\"attributes\": [{\"name\": \"username\", \"displayName\": \"${username}\", \"validations\": {\"length\": {\"min\": 3, \"max\": 255}, \"username-prohibited-characters\": {}, \"up-username-not-idn-homograph\": {}}, \"permissions\": {\"view\": [\"admin\", \"user\"], \"edit\": [\"admin\", \"user\"]}, \"multivalued\": false}, {\"name\": \"email\", \"displayName\": \"${email}\", \"validations\": {\"email\": {}, \"length\": {\"max\": 254}}, \"required\": {\"roles\": [\"user\"]}, \"permissions\": {\"view\": [\"admin\", \"user\"], \"edit\": [\"admin\", \"user\"]}, \"multivalued\": false}, {\"name\": \"firstName\", \"displayName\": \"${firstName}\", \"validations\": {\"length\": {\"max\": 100}, \"person-name-prohibited-characters\": {}}, \"required\": {\"roles\": [\"user\"]}, \"permissions\": {\"view\": [\"admin\", \"user\"], \"edit\": [\"admin\", \"user\"]}, \"multivalued\": false}, {\"name\": \"lastName\", \"displayName\": \"${lastName}\", \"validations\": {\"length\": {\"max\": 100}, \"person-name-prohibited-characters\": {}}, \"required\": {\"roles\": [\"user\"]}, \"permissions\": {\"view\": [\"admin\", \"user\"], \"edit\": [\"admin\", \"user\"]}, \"multivalued\": false}, {\"name\": \"phone\", \"displayName\": \"Phone number\", \"validations\": {\"pattern\": {\"pattern\": \"^(0|\\\\+84)[0-9]{9,10}$\", \"error-message\": \"Enter a Vietnamese phone number: 0 or +84 followed by 9-10 digits\"}}, \"annotations\": {\"inputType\": \"html5-tel\", \"inputHelperTextBefore\": \"Required for buyers and suppliers\"}, \"required\": {\"roles\": [\"user\"]}, \"permissions\": {\"view\": [\"admin\", \"user\"], \"edit\": [\"admin\", \"user\"]}, \"multivalued\": false}, {\"name\": \"account_type\", \"displayName\": \"How will you use Farmora?\", \"validations\": {\"options\": {\"options\": [\"BUYER\", \"SUPPLIER\"]}}, \"annotations\": {\"inputType\": \"select-radiobuttons\", \"inputOptionLabels\": {\"BUYER\": \"Buyer\", \"SUPPLIER\": \"Supplier (farm / cooperative)\"}}, \"required\": {\"roles\": [\"user\"]}, \"permissions\": {\"view\": [\"admin\", \"user\"], \"edit\": [\"admin\", \"user\"]}, \"multivalued\": false}], \"groups\": [{\"name\": \"user-metadata\", \"displayHeader\": \"User metadata\", \"displayDescription\": \"Attributes, which refer to user metadata\"}]}"
+          ]
+        }
+      }
+    ]
+  },
+  "users": [
     {
       "username": "farmora.buyer",
       "email": "buyer@farmora.local",
@@ -41,6 +160,14 @@
       "firstName": "Farmora",
       "lastName": "Buyer",
       "enabled": true,
+      "attributes": {
+        "phone": [
+          "0901000001"
+        ],
+        "account_type": [
+          "BUYER"
+        ]
+      },
       "credentials": [
         {
           "type": "password",
@@ -48,7 +175,9 @@
           "temporary": false
         }
       ],
-      "realmRoles": ["BUYER"]
+      "realmRoles": [
+        "BUYER"
+      ]
     },
     {
       "username": "farmora.supplier",
@@ -57,6 +186,14 @@
       "firstName": "Farmora",
       "lastName": "Supplier",
       "enabled": true,
+      "attributes": {
+        "phone": [
+          "0901000002"
+        ],
+        "account_type": [
+          "SUPPLIER"
+        ]
+      },
       "credentials": [
         {
           "type": "password",
@@ -64,7 +201,9 @@
           "temporary": false
         }
       ],
-      "realmRoles": ["SUPPLIER"]
+      "realmRoles": [
+        "SUPPLIER"
+      ]
     },
     {
       "username": "farmora.coordinator",
@@ -73,6 +212,11 @@
       "firstName": "Farmora",
       "lastName": "Coordinator",
       "enabled": true,
+      "attributes": {
+        "phone": [
+          "0901000003"
+        ]
+      },
       "credentials": [
         {
           "type": "password",
@@ -80,10 +224,21 @@
           "temporary": false
         }
       ],
-      "realmRoles": ["COORDINATOR"]
+      "realmRoles": [
+        "COORDINATOR"
+      ]
+    },
+    {
+      "username": "service-account-farmora-api",
+      "enabled": true,
+      "serviceAccountClientId": "farmora-api",
+      "clientRoles": {
+        "realm-management": [
+          "view-users"
+        ]
+      }
     }
-  ]
-,
+  ],
   "clients": [
     {
       "clientId": "farmora-web",
@@ -116,6 +271,20 @@
             "id.token.claim": "true",
             "access.token.claim": "true",
             "claim.name": "account_type",
+            "jsonType.label": "String"
+          }
+        },
+        {
+          "name": "phone-claim",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "consentRequired": false,
+          "config": {
+            "userinfo.token.claim": "true",
+            "user.attribute": "phone",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "claim.name": "phone",
             "jsonType.label": "String"
           }
         }

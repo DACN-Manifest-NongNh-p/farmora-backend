@@ -22,8 +22,11 @@ public class AppUser {
     @Column(nullable = false, length = 100)
     private String username;
 
-    @Column(length = 200)
+    @Column(length = 254)
     private String email;
+
+    @Column(length = 20)
+    private String phone;
 
     @Column(name = "first_name", length = 100)
     private String firstName;
@@ -69,6 +72,10 @@ public class AppUser {
 
     public String getEmail() {
         return email;
+    }
+
+    public String getPhone() {
+        return phone;
     }
 
     public String getFirstName() {

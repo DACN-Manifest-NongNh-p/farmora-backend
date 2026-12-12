@@ -26,7 +26,7 @@ public class KeycloakUserDirectory {
     private static final int PAGE = 100;
 
     /** A Keycloak user with what Farmora stores about them. */
-    public record DirectoryUser(String id, String username, String email, String firstName, String lastName,
+    public record DirectoryUser(String id, String username, String email, String phone, String firstName, String lastName,
                                 boolean emailVerified, boolean enabled, String accountType, List<String> realmRoles,
                                 Instant createdAt) {
     }
@@ -103,15 +103,19 @@ public class KeycloakUserDirectory {
     }
 
     private static DirectoryUser toUser(Map<String, Object> user, List<String> roles) {
-        Object attributes = user.get("attributes");
-        String accountType = null;
-        if (attributes instanceof Map<?, ?> map && map.get("account_type") instanceof List<?> values && !values.isEmpty()) {
-            accountType = String.valueOf(values.get(0));
-        }
+        String accountType = attribute(user, "account_type");
+        String phone = attribute(user, "phone");
         Object created = user.get("createdTimestamp");
-        return new DirectoryUser((String) user.get("id"), (String) user.get("username"), (String) user.get("email"),
+        return new DirectoryUser((String) user.get("id"), (String) user.get("username"), (String) user.get("email"), phone,
                 (String) user.get("firstName"), (String) user.get("lastName"),
                 Boolean.TRUE.equals(user.get("emailVerified")), !Boolean.FALSE.equals(user.get("enabled")), accountType, roles,
                 created instanceof Number millis ? Instant.ofEpochMilli(millis.longValue()) : null);
+    }
+
+    private static String attribute(Map<String, Object> user, String name) {
+        if (user.get("attributes") instanceof Map<?, ?> map && map.get(name) instanceof List<?> values && !values.isEmpty()) {
+            return String.valueOf(values.get(0));
+        }
+        return null;
     }
 }

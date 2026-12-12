@@ -45,9 +45,9 @@ public class UserService {
         if (id == null || username == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "The token has no user id or username");
         }
-        repository.upsert(id, clip(username, 100), clip(jwt.getClaimAsString("email"), 200),
+        repository.upsert(id, clip(username, 100), clip(jwt.getClaimAsString("email"), 254), clip(jwt.getClaimAsString("phone"), 20),
                 clip(jwt.getClaimAsString("given_name"), 100), clip(jwt.getClaimAsString("family_name"), 100),
-                Boolean.TRUE.equals(jwt.getClaimAsBoolean("email_verified")), clip(jwt.getClaimAsString("account_type"), 20),
+                Boolean.TRUE.equals(jwt.getClaimAsBoolean("email_verified")), accountType(jwt.getClaimAsString("account_type")),
                 String.join(",", appRoles(jwt)), Instant.now());
         return repository.findById(id).map(UserService::view).orElseThrow();
     }
@@ -63,9 +63,9 @@ public class UserService {
         List<KeycloakUserDirectory.DirectoryUser> accounts = directory.allUsers();
         Instant now = Instant.now();
         for (KeycloakUserDirectory.DirectoryUser account : accounts) {
-            repository.upsertFromDirectory(account.id(), clip(account.username(), 100), clip(account.email(), 200),
-                    clip(account.firstName(), 100), clip(account.lastName(), 100), account.emailVerified(),
-                    clip(account.accountType(), 20), String.join(",", appRoles(account.realmRoles())), account.enabled(),
+            repository.upsertFromDirectory(account.id(), clip(account.username(), 100), clip(account.email(), 254),
+                    clip(account.phone(), 20), clip(account.firstName(), 100), clip(account.lastName(), 100), account.emailVerified(),
+                    accountType(account.accountType()), String.join(",", appRoles(account.realmRoles())), account.enabled(),
                     account.createdAt(), now);
         }
         return new SyncResult(accounts.size(), now, all());
@@ -83,13 +83,18 @@ public class UserService {
         return realmRoles.stream().filter(APP_ROLES::contains).sorted().toList();
     }
 
+    /** Only the two self-registration choices are stored (app_user.account_type CHECK). */
+    private static String accountType(String value) {
+        return "SUPPLIER".equals(value) || "BUYER".equals(value) ? value : null;
+    }
+
     private static String clip(String value, int max) {
         return value == null || value.length() <= max ? value : value.substring(0, max);
     }
 
     private static UserView view(AppUser user) {
         List<String> roles = user.getRoles().isEmpty() ? List.of() : Arrays.asList(user.getRoles().split(","));
-        return new UserView(user.getKeycloakId(), user.getUsername(), user.getEmail(), user.getFirstName(), user.getLastName(),
+        return new UserView(user.getKeycloakId(), user.getUsername(), user.getEmail(), user.getPhone(), user.getFirstName(), user.getLastName(),
                 user.isEmailVerified(), user.isEnabled(), user.getAccountType(), roles,
                 user.getRegisteredAt(), user.getFirstSeenAt(), user.getLastSeenAt(), user.getSyncedAt());
     }

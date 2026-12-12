@@ -1,6 +1,9 @@
 # Maven
 target/
 
+# Uploaded evidence files (APP_STORAGE_DIR)
+data/
+
 # Local configuration and secrets
 .env
 .env.*

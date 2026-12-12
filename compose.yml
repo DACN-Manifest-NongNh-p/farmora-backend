@@ -83,6 +83,12 @@ services:
       # The AI service runs from its own repository (farmora-ai).
       AI_SERVICE_URL: ${AI_SERVICE_URL_FROM_DOCKER:-http://host.docker.internal:8000}
       ASSISTANT_MESSAGES_PER_MINUTE: ${ASSISTANT_MESSAGES_PER_MINUTE:-10}
+      # Entity verification: evidence files on the api-uploads volume, address suggestions from Goong.
+      APP_STORAGE_DIR: /data/uploads
+      GOONG_API_KEY: ${GOONG_API_KEY:-}
+      VERIFICATION_REQUIRE_VERIFIED_EMAIL: ${VERIFICATION_REQUIRE_VERIFIED_EMAIL:-false}
+    volumes:
+      - api-uploads:/data/uploads
     ports:
       - "8082:8082"
     extra_hosts:
@@ -96,3 +102,4 @@ services:
 volumes:
   keycloak-db-data:
   app-db-data:
+  api-uploads:

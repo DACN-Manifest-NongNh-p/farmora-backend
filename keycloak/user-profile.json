@@ -12,8 +12,14 @@
         "up-username-not-idn-homograph": {}
       },
       "permissions": {
-        "view": ["admin", "user"],
-        "edit": ["admin", "user"]
+        "view": [
+          "admin",
+          "user"
+        ],
+        "edit": [
+          "admin",
+          "user"
+        ]
       },
       "multivalued": false
     },
@@ -23,15 +29,23 @@
       "validations": {
         "email": {},
         "length": {
-          "max": 255
+          "max": 254
         }
       },
       "required": {
-        "roles": ["user"]
+        "roles": [
+          "user"
+        ]
       },
       "permissions": {
-        "view": ["admin", "user"],
-        "edit": ["admin", "user"]
+        "view": [
+          "admin",
+          "user"
+        ],
+        "edit": [
+          "admin",
+          "user"
+        ]
       },
       "multivalued": false
     },
@@ -40,16 +54,24 @@
       "displayName": "${firstName}",
       "validations": {
         "length": {
-          "max": 255
+          "max": 100
         },
         "person-name-prohibited-characters": {}
       },
       "required": {
-        "roles": ["user"]
+        "roles": [
+          "user"
+        ]
       },
       "permissions": {
-        "view": ["admin", "user"],
-        "edit": ["admin", "user"]
+        "view": [
+          "admin",
+          "user"
+        ],
+        "edit": [
+          "admin",
+          "user"
+        ]
       },
       "multivalued": false
     },
@@ -58,16 +80,54 @@
       "displayName": "${lastName}",
       "validations": {
         "length": {
-          "max": 255
+          "max": 100
         },
         "person-name-prohibited-characters": {}
       },
       "required": {
-        "roles": ["user"]
+        "roles": [
+          "user"
+        ]
       },
       "permissions": {
-        "view": ["admin", "user"],
-        "edit": ["admin", "user"]
+        "view": [
+          "admin",
+          "user"
+        ],
+        "edit": [
+          "admin",
+          "user"
+        ]
+      },
+      "multivalued": false
+    },
+    {
+      "name": "phone",
+      "displayName": "Phone number",
+      "validations": {
+        "pattern": {
+          "pattern": "^(0|\\+84)[0-9]{9,10}$",
+          "error-message": "Enter a Vietnamese phone number: 0 or +84 followed by 9-10 digits"
+        }
+      },
+      "annotations": {
+        "inputType": "html5-tel",
+        "inputHelperTextBefore": "Required for buyers and suppliers"
+      },
+      "required": {
+        "roles": [
+          "user"
+        ]
+      },
+      "permissions": {
+        "view": [
+          "admin",
+          "user"
+        ],
+        "edit": [
+          "admin",
+          "user"
+        ]
       },
       "multivalued": false
     },
@@ -76,7 +136,10 @@
       "displayName": "How will you use Farmora?",
       "validations": {
         "options": {
-          "options": ["BUYER", "SUPPLIER"]
+          "options": [
+            "BUYER",
+            "SUPPLIER"
+          ]
         }
       },
       "annotations": {
@@ -87,11 +150,19 @@
         }
       },
       "required": {
-        "roles": ["user"]
+        "roles": [
+          "user"
+        ]
       },
       "permissions": {
-        "view": ["admin", "user"],
-        "edit": ["admin", "user"]
+        "view": [
+          "admin",
+          "user"
+        ],
+        "edit": [
+          "admin",
+          "user"
+        ]
       },
       "multivalued": false
     }

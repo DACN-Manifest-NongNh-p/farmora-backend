@@ -10,7 +10,7 @@ public final class UserDtos {
     }
 
     /** firstSeenAt and lastSeenAt are null for people who have not opened the app yet. */
-    public record UserView(String id, String username, String email, String firstName, String lastName,
+    public record UserView(String id, String username, String email, String phone, String firstName, String lastName,
                            boolean emailVerified, boolean enabled, String accountType, List<String> roles,
                            Instant registeredAt, Instant firstSeenAt, Instant lastSeenAt, Instant syncedAt) {
     }

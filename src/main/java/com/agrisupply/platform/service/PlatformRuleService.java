@@ -39,6 +39,12 @@ public class PlatformRuleService {
         }).toList();
     }
 
+    /** The value in force: the stored override, or the default. */
+    @Transactional(readOnly = true)
+    public BigDecimal value(PlatformRule rule) {
+        return repository.findById(rule.getKey()).map(PlatformSetting::getValue).orElse(rule.getDefaultValue());
+    }
+
     @Transactional
     public List<RuleView> update(Map<String, BigDecimal> values, String user) {
         values.forEach((key, value) -> {

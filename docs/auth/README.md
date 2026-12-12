@@ -73,9 +73,9 @@ sequenceDiagram
 Step by step:
 
 1. **Sign Up** in the SPA calls `keycloak.register()`, which redirects the browser to Keycloak's registration page with a PKCE challenge.
-2. Keycloak renders the Farmora-themed form. Besides the standard fields, it shows the required `account_type` radio group (Buyer / Supplier) defined in `keycloak/user-profile.json`.
-3. On submit, Keycloak validates the input (the value must be one of the three options), creates the user, and stores `account_type` as a user attribute.
-4. Keycloak fires a `REGISTER` event. The `farmora-role-assigner` listener reads `account_type` and, if it is `BUYER` or `SUPPLIER`, grants the realm role with the same name. Any other value is logged and ignored, so `ADMIN` and `COORDINATOR` can never be self-assigned.
+2. Keycloak renders the Farmora-themed form. Besides the standard fields, it shows a required phone number (Vietnamese format, for buyers and suppliers alike) and the required `account_type` radio group (Buyer / Supplier). Both come from the registration profile in the realm import (`keycloak/user-profile.json` holds the same profile).
+3. On submit, Keycloak validates the input (the phone pattern, and `account_type` must be one of the two options), creates the user, and stores `phone` and `account_type` as user attributes. The `farmora-web` client puts both into the token as the `phone` and `account_type` claims.
+4. Keycloak fires a `REGISTER` event. The `farmora-role-assigner` listener reads `account_type` and, if it is `BUYER` or `SUPPLIER`, grants the realm role with the same name. Any other value is logged and ignored, so `ADMIN` and `COORDINATOR` can never be self-assigned. An account that already holds a Farmora role gets nothing more: one account holds one role.
 5. Keycloak redirects back to `http://localhost:5173/` with an authorization code. `keycloak-js` exchanges it for tokens using the PKCE verifier.
 6. Because the role was granted before the tokens were issued, the very first access token already contains the role. The user is signed in immediately and can call role-protected APIs.
 
@@ -127,14 +127,14 @@ The frontend initializes Keycloak once in `farmora-frontend/src/main.tsx` using 
 
 ## Registration and account type
 
-Keycloak registration collects username, password, email, first name, last name, and the required `account_type` choice:
+Keycloak registration collects username, password, email, first name, last name, a required phone number, and the required `account_type` choice:
 
 - `BUYER`
 - `SUPPLIER`
 
 There is no logistics account: transport partners are entries in the coordinator's directory, not users (BR-B5-06).
 
-The choices are a Keycloak User Profile attribute, configured in `keycloak/user-profile.json`. They are user-category metadata, not Keycloak permissions. The profile file is separate from the realm-import directory and must be applied once to each realm; see [local setup](../setup/README.md).
+The choices are a Keycloak User Profile attribute, configured in `keycloak/user-profile.json`. They are user-category metadata, not Keycloak permissions. The realm import contains the profile, so a new realm has it; a realm imported earlier needs `user-profile.json` applied once, see [local setup](../setup/README.md).
 
 The `account-type-claim` mapper copies `account_type` into the tokens as information only. It is never used for authorization because users can edit their own profile attributes.
 
